@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobJob — Tinder for Jobs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { 50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a' }
+          },
+          fontFamily: { sans: ['Inter','system-ui','-apple-system','sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .screen { display: none; animation: fadeIn 0.3s ease-out; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes swipeLeft { to { transform:translateX(-120%) rotate(-18deg); opacity:0; } }
+    @keyframes swipeRight { to { transform:translateX(120%) rotate(18deg); opacity:0; } }
+    .swipe-left { animation: swipeLeft 0.45s ease-in forwards; }
+    .swipe-right { animation: swipeRight 0.45s ease-in forwards; }
+    @keyframes matchPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.04); } }
+    .match-pulse { animation: matchPulse 2s ease-in-out infinite; }
+    @keyframes floatUp { 0% { opacity:1; transform:translateY(0) scale(1); } 100% { opacity:0; transform:translateY(-120px) scale(0.5); } }
+    .particle { position:absolute; border-radius:50%; animation:floatUp 1.8s ease-out forwards; }
+    @keyframes slideInBottom { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+    .slide-in { animation: slideInBottom 0.5s ease-out both; }
+    .slide-in-d1 { animation-delay: 0.15s; }
+    .slide-in-d2 { animation-delay: 0.3s; }
+    .slide-in-d3 { animation-delay: 0.45s; }
+    input:focus { outline: none; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex justify-center">
+  <div class="w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden shadow-2xl">
+
+    <!-- ════════════════════════════════════════════════════
+         SCREEN 1: LOGIN
+         ════════════════════════════════════════════════════ -->
+    <section id="screen-login" class="screen active flex-col min-h-screen px-6 pt-14 pb-8">
+      <div class="text-center mb-10">
+        <div class="inline-flex items-center justify-center w-20 h-20 bg-primary-600 rounded-2xl shadow-lg shadow-primary-200 mb-5">
+          <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m8 0H8m8 0a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2"/></svg>
+        </div>
+        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">JobJob</h1>
+        <p class="text-sm text-gray-400 mt-1 font-medium">Swipe. Match. Career.</p>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-8 text-center">Chào mừng bạn trở lại!</h2>
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1.5">Số điện thoại hoặc Email</label>
+          <input id="login-email" type="text" placeholder="example@email.com" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1.5">Mật khẩu</label>
+          <div class="relative">
+            <input type="password" placeholder="••••••••" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mb-6">
+        <a href="#" class="text-sm font-semibold text-primary-600 hover:text-primary-700">Quên mật khẩu?</a>
+      </div>
+      <button onclick="handleLogin()" class="w-full py-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-primary-200 transition-all text-base">
+        Đăng nhập
+      </button>
+      <div class="flex items-center my-7">
+        <div class="flex-1 h-px bg-gray-200"></div>
+        <span class="px-4 text-xs font-medium text-gray-400 uppercase tracking-wider">hoặc</span>
+        <div class="flex-1 h-px bg-gray-200"></div>
+      </div>
+      <div class="space-y-3">
+        <button class="w-full flex items-center justify-center gap-3 py-3.5 border border-gray-200 rounded-xl hover:bg-gray-50 active:scale-[0.98] transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          <span class="text-sm font-semibold text-gray-700">Tiếp tục với Google</span>
+        </button>
+        <button class="w-full flex items-center justify-center gap-3 py-3.5 border border-gray-200 rounded-xl hover:bg-gray-50 active:scale-[0.98] transition-all">
+          <svg class="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          <span class="text-sm font-semibold text-gray-700">Tiếp tục với Facebook</span>
+        </button>
+      </div>
+      <a href="employer-modular/index.html" class="flex items-center justify-center gap-2.5 w-full py-3.5 border border-gray-200 rounded-xl text-sm font-semibold text-primary-700 hover:bg-primary-50 hover:border-primary-300 active:scale-[0.98] transition-all mt-auto group">
+        <svg class="w-5 h-5 text-primary-400 group-hover:text-primary-600 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        Bạn là nhà tuyển dụng? <span class="font-extrabold">Cổng HR →</span>
+      </a>
+      <p class="text-center text-xs text-gray-400 pt-4">
+        Chưa có tài khoản? <a href="#" class="font-semibold text-primary-600">Đăng ký ngay</a>
+      </p>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════
+         SCREEN 2: PROFILE INPUT
+         ════════════════════════════════════════════════════ -->
+    <section id="screen-profile" class="screen flex-col min-h-screen">
+      <div class="sticky top-0 bg-white/90 backdrop-blur-md z-10 px-6 pt-5 pb-4 border-b border-gray-100">
+        <button onclick="showScreen('screen-login')" class="mb-3 p-1 -ml-1 text-gray-500 hover:text-gray-800 transition">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="flex items-center gap-3 mb-2">
+          <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full w-1/3 bg-primary-600 rounded-full transition-all duration-500"></div>
+          </div>
+          <span class="text-xs font-bold text-primary-600 whitespace-nowrap">1/3</span>
+        </div>
+        <p class="text-xs font-semibold text-gray-500 tracking-wide">Bước 1/3: Thông tin cơ bản</p>
+      </div>
+      <div class="flex-1 px-6 pt-6 pb-8 overflow-y-auto">
+        <h2 class="text-2xl font-bold text-gray-900 mb-1">Hoàn thiện hồ sơ của bạn</h2>
+        <p class="text-sm text-gray-400 mb-7">Điền thông tin để được gợi ý công việc phù hợp nhất.</p>
+        <div class="space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Họ và tên <span class="text-red-400">*</span></label>
+            <input id="profile-name" type="text" value="Nguyễn Văn An" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Ngày sinh <span class="text-red-400">*</span></label>
+            <input type="text" value="15/03/2001" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Địa chỉ</label>
+            <input type="text" value="Quận 1, TP. Hồ Chí Minh" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Giới tính</label>
+            <div id="gender-group" class="flex gap-3">
+              <button onclick="selectGender(this)" data-value="Nam" class="flex-1 py-3 border-2 border-primary-500 bg-primary-50 text-primary-700 font-semibold rounded-xl text-sm transition-all">Nam</button>
+              <button onclick="selectGender(this)" data-value="Nữ" class="flex-1 py-3 border border-gray-200 text-gray-500 font-medium rounded-xl text-sm hover:border-gray-300 transition-all">Nữ</button>
+              <button onclick="selectGender(this)" data-value="Khác" class="flex-1 py-3 border border-gray-200 text-gray-500 font-medium rounded-xl text-sm hover:border-gray-300 transition-all">Khác</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Vị trí mong muốn <span class="text-red-400">*</span></label>
+            <input type="text" value="Frontend Developer" class="w-full px-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all" />
+          </div>
+          <!-- ═══ DSA: Dynamic skill tags rendered from userProfile.skills array ═══ -->
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Kỹ năng</label>
+            <div id="skills-container" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4">
+        <button onclick="handleProfileNext()" class="w-full py-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-primary-200 transition-all text-base">
+          Tiếp tục
+        </button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════
+         SCREEN 3: MATCHING / SWIPE
+         ════════════════════════════════════════════════════ -->
+    <section id="screen-matching" class="screen flex-col min-h-screen bg-gray-50">
+      <div class="bg-white px-5 pt-5 pb-4 flex items-center justify-between border-b border-gray-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m8 0H8m8 0a2 2 0 012 2v6a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2"/></svg>
+          </div>
+          <span class="text-lg font-extrabold text-gray-900 tracking-tight">JobJob</span>
+        </div>
+        <!-- Queue counter badge -->
+        <div class="flex items-center gap-2">
+          <span id="queue-badge" class="px-2.5 py-1 bg-primary-50 text-primary-700 rounded-lg text-xs font-bold"></span>
+          <button class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          </button>
+          <button class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 transition relative">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+            <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card area — content injected dynamically from JobQueue -->
+      <div class="flex-1 flex flex-col items-center justify-center px-5 py-4">
+        <div id="job-card" class="w-full bg-white rounded-3xl shadow-xl shadow-gray-200/60 overflow-hidden transition-transform duration-300 relative">
+          <!-- Dynamically rendered by renderCard() -->
+        </div>
+
+        <!-- Empty state (hidden by default) -->
+        <div id="empty-state" class="hidden text-center py-16">
+          <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-10 h-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+          </div>
+          <p class="text-lg font-bold text-gray-800 mb-1">Hết việc rồi!</p>
+          <p class="text-sm text-gray-400">Bạn đã xem hết tất cả công việc phù hợp.</p>
+        </div>
+
+        <!-- Swipe actions -->
+        <div id="swipe-actions" class="flex items-center justify-center gap-6 mt-6">
+          <button onclick="handleSwipe('left')" class="w-16 h-16 bg-white rounded-full shadow-lg shadow-gray-200/50 flex items-center justify-center border border-gray-100 text-red-400 hover:text-red-500 hover:shadow-xl hover:scale-105 active:scale-95 transition-all">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <button onclick="handleSwipe('save')" class="w-12 h-12 bg-white rounded-full shadow-lg shadow-gray-200/50 flex items-center justify-center border border-gray-100 text-yellow-400 hover:text-yellow-500 hover:shadow-xl hover:scale-105 active:scale-95 transition-all">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+          </button>
+          <button onclick="handleSwipe('right')" class="w-16 h-16 bg-primary-600 rounded-full shadow-lg shadow-primary-200 flex items-center justify-center text-white hover:bg-primary-700 hover:shadow-xl hover:scale-105 active:scale-95 transition-all">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bg-white border-t border-gray-100 px-6 py-3">
+        <div class="flex justify-around">
+          <button class="flex flex-col items-center gap-1 py-1 text-primary-600">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span class="text-[10px] font-bold tracking-wide">KHÁM PHÁ</span>
+          </button>
+          <button class="flex flex-col items-center gap-1 py-1 text-gray-400 hover:text-gray-600 transition relative">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span class="text-[10px] font-bold tracking-wide">TIN NHẮN</span>
+            <span class="absolute -top-0.5 right-0 w-4 h-4 bg-red-500 rounded-full text-[8px] text-white font-bold flex items-center justify-center">3</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════
+         SCREEN 4: MATCH SUCCESS
+         ════════════════════════════════════════════════════ -->
+    <section id="screen-match" class="screen flex-col min-h-screen relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-gray-900 via-primary-900 to-gray-900"></div>
+      <div class="absolute inset-0 opacity-20" style="background:radial-gradient(circle at 50% 30%,rgba(59,130,246,0.5) 0%,transparent 60%)"></div>
+      <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+      <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 text-center">
+        <div class="mb-6 slide-in">
+          <div class="w-24 h-24 rounded-full bg-primary-500/20 flex items-center justify-center match-pulse">
+            <div class="w-16 h-16 rounded-full bg-primary-500/30 flex items-center justify-center">
+              <svg class="w-10 h-10 text-primary-400" fill="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="slide-in slide-in-d1">
+          <h2 class="text-4xl font-black text-white mb-1 tracking-tight leading-tight">TUYỆT VỜI!</h2>
+          <h3 class="text-3xl font-black bg-gradient-to-r from-primary-400 to-blue-300 bg-clip-text text-transparent mb-6 tracking-tight">IT'S A MATCH!</h3>
+        </div>
+        <div class="slide-in slide-in-d2 mb-10">
+          <div class="flex items-center justify-center gap-4 mb-5">
+            <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+              <span id="match-user-initials" class="text-white font-extrabold text-lg">AN</span>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-primary-500/30 flex items-center justify-center">
+              <svg class="w-5 h-5 text-primary-300" fill="currentColor" viewBox="0 0 24 24"><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+              <span id="match-company-initials" class="text-white font-extrabold text-lg"></span>
+            </div>
+          </div>
+          <!-- ═══ DSA: Dynamic text injected from matched job via HashMap lookup ═══ -->
+          <p id="match-description" class="text-white/70 text-sm leading-relaxed max-w-xs mx-auto"></p>
+        </div>
+        <div class="w-full max-w-xs space-y-3 slide-in slide-in-d3">
+          <button class="w-full py-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-primary-900/30 transition-all text-sm">
+            Gửi tin nhắn cho HR ngay
+          </button>
+          <button onclick="continueSwipe()" class="w-full py-4 border-2 border-white/20 hover:border-white/40 active:scale-[0.98] text-white font-bold rounded-xl transition-all text-sm backdrop-blur-sm">
+            Quay lại quẹt tiếp
+          </button>
+        </div>
+      </div>
+      <div class="relative z-10 h-10"></div>
+    </section>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════
+       JAVASCRIPT — DSA STRUCTURES + MOCK BACKEND + APP LOGIC
+       Max-Heap Priority Queue · HashMap · Skill-Match Scoring
+       ══════════════════════════════════════════════════════════════════ -->
+  <script>
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  DSA #1: MAX-HEAP (PRIORITY QUEUE) — from scratch               │
+  // │                                                                  │
+  // │  Binary heap stored in a flat array. Each node holds             │
+  // │  { job, score } where score = skill-match percentage.            │
+  // │  The MAX element (highest matchScore) is always at index 0,     │
+  // │  so the best-matching job is always shown first.                │
+  // │                                                                  │
+  // │  Array layout for a complete binary tree:                        │
+  // │    parent(i)     = ⌊(i-1)/2⌋                                    │
+  // │    leftChild(i)  = 2i + 1                                       │
+  // │    rightChild(i) = 2i + 2                                       │
+  // │                                                                  │
+  // │  Time complexities:                                              │
+  // │    insert()      — O(log n)  (push + bubbleUp)                  │
+  // │    extractMax()  — O(log n)  (swap root/last + sinkDown)        │
+  // │    peek()        — O(1)      (read root)                        │
+  // │    size/isEmpty  — O(1)                                          │
+  // │                                                                  │
+  // │  Why O(log n)?  The heap is a complete binary tree of height     │
+  // │  h = ⌊log₂ n⌋. Both bubbleUp and sinkDown traverse at most     │
+  // │  h levels, doing O(1) work (one comparison + one swap) per      │
+  // │  level. Therefore total work = O(h) = O(log n).                 │
+  // └──────────────────────────────────────────────────────────────────┘
+  class MaxHeap {
+    constructor() {
+      this.heap = [];  // flat array: heap[0] is always the max
+    }
+
+    // ── Index helpers — O(1) ──
+    _parent(i) { return Math.floor((i - 1) / 2); }
+    _left(i)   { return 2 * i + 1; }
+    _right(i)  { return 2 * i + 2; }
+    _swap(i, j) { [this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]]; }
+
+    // ── INSERT — O(log n) ─────────────────────────────────────────
+    // 1. Append new node at end of array (last leaf)         — O(1)
+    // 2. bubbleUp: compare with parent, swap if larger       — O(log n)
+    //    At most ⌊log₂ n⌋ swaps to reach the root.
+    insert(job, score) {
+      this.heap.push({ job, score });
+      this._bubbleUp(this.heap.length - 1);
+    }
+
+    // ── BUBBLE UP — O(log n) ──────────────────────────────────────
+    // Restores heap property after insert. The new node "floats up"
+    // by repeatedly swapping with its parent while it has a higher
+    // score. Stops when parent's score >= node's score or node
+    // reaches the root (index 0). Visits at most h = ⌊log₂ n⌋ nodes.
+    _bubbleUp(i) {
+      while (i > 0) {
+        const parentIdx = this._parent(i);
+        // Heap property: parent.score >= child.score
+        if (this.heap[i].score <= this.heap[parentIdx].score) break;
+        this._swap(i, parentIdx);  // O(1) swap
+        i = parentIdx;              // move up one level
+      }
+    }
+
+    // ── EXTRACT MAX — O(log n) ────────────────────────────────────
+    // 1. Save root (max element)                             — O(1)
+    // 2. Move last element to root                           — O(1)
+    // 3. sinkDown from root to restore heap property         — O(log n)
+    // Returns { job, score } with the highest matchScore.
+    extractMax() {
+      if (this.isEmpty()) return null;
+      const max = this.heap[0];           // save the max
+      const last = this.heap.pop();       // remove last leaf
+      if (this.heap.length > 0) {
+        this.heap[0] = last;              // move last to root
+        this._sinkDown(0);                // restore heap property
+      }
+      return max;  // { job, score }
+    }
+
+    // ── SINK DOWN (Heapify) — O(log n) ───────────────────────────
+    // Restores heap property after extractMax. The replacement node
+    // "sinks down" by repeatedly swapping with its LARGER child.
+    // Choosing the larger child guarantees the heap property is
+    // maintained for both subtrees. Visits at most h = ⌊log₂ n⌋ nodes.
+    _sinkDown(i) {
+      const n = this.heap.length;
+      while (true) {
+        let largest = i;
+        const left = this._left(i);
+        const right = this._right(i);
+
+        // Compare with left child
+        if (left < n && this.heap[left].score > this.heap[largest].score) {
+          largest = left;
+        }
+        // Compare with right child
+        if (right < n && this.heap[right].score > this.heap[largest].score) {
+          largest = right;
+        }
+        // If node is already larger than both children, heap is valid
+        if (largest === i) break;
+
+        this._swap(i, largest);  // O(1) swap
+        i = largest;              // continue sinking at child's position
+      }
+    }
+
+    // ── PEEK — O(1) ──────────────────────────────────────────────
+    // Returns the max element without removing it.
+    peek() {
+      return this.isEmpty() ? null : this.heap[0];
+    }
+
+    isEmpty() { return this.heap.length === 0; }
+    size()    { return this.heap.length; }
+
+    // Debug: return all entries sorted by score (for console log)
+    toSortedArray() {
+      return [...this.heap].sort((a, b) => b.score - a.score);
+    }
+  }
+
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  DSA #2: SCORING FUNCTION                                        │
+  // │                                                                  │
+  // │  Calculates matchScore = how well a job matches the user's      │
+  // │  skill set. Uses a Set for O(1) per-skill membership test.      │
+  // │                                                                  │
+  // │  Algorithm:                                                      │
+  // │  1. Build a Set from user's skills (case-insensitive) — O(k)   │
+  // │  2. For each job skill, check Set membership             — O(m) │
+  // │  3. Score = (matched / total_required) × 100             — O(1) │
+  // │  Total: O(k + m) where k = user skills, m = job skills          │
+  // │                                                                  │
+  // │  This score becomes the priority key in the Max-Heap.           │
+  // └──────────────────────────────────────────────────────────────────┘
+  function calculateMatchScore(job, userSkills) {
+    // Build a Set from user skills for O(1) lookups — O(k)
+    const userSet = new Set(userSkills.map(s => s.toLowerCase()));
+
+    let matched = 0;
+    const matchedSkills = [];
+
+    // Check each job requirement against user's skill Set — O(m)
+    for (const skill of job.skills) {
+      if (userSet.has(skill.toLowerCase())) {
+        matched++;
+        matchedSkills.push(skill);
+      }
+    }
+
+    // Percentage of required skills the user has
+    const score = job.skills.length > 0
+      ? Math.round((matched / job.skills.length) * 100)
+      : 0;
+
+    return { score, matched, total: job.skills.length, matchedSkills };
+  }
+
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  DSA #3: HASH MAP — O(1) LOOKUPS                               │
+  // │  JavaScript Objects used as hash maps for user profiles and     │
+  // │  company profiles. Key = ID string, Value = profile object.     │
+  // │  Lookup: O(1) average. Insert: O(1) average.                   │
+  // └──────────────────────────────────────────────────────────────────┘
+
+  const userProfilesMap = {
+    "user_001": {
+      id: "user_001",
+      name: "Nguyễn Văn An",
+      dob: "15/03/2001",
+      address: "Quận 1, TP. Hồ Chí Minh",
+      gender: "Nam",
+      desiredRole: "Frontend Developer",
+      skills: ["React", "UI/UX Design", "TypeScript"]
+    }
+  };
+
+  const companyProfilesMap = {
+    "comp_001": {
+      id: "comp_001", name: "Fintech Hub", industry: "Fintech",
+      size: "200-500 nhân viên", initials: "FH",
+      gradient: "from-primary-600 via-primary-500 to-blue-400"
+    },
+    "comp_002": {
+      id: "comp_002", name: "TechNova Solutions", industry: "SaaS",
+      size: "100-200 nhân viên", initials: "TN",
+      gradient: "from-violet-600 via-purple-500 to-fuchsia-400"
+    },
+    "comp_003": {
+      id: "comp_003", name: "VNG Corporation", industry: "Technology",
+      size: "3000+ nhân viên", initials: "VN",
+      gradient: "from-emerald-600 via-teal-500 to-cyan-400"
+    },
+    "comp_004": {
+      id: "comp_004", name: "FPT Software", industry: "Outsourcing",
+      size: "5000+ nhân viên", initials: "FP",
+      gradient: "from-orange-500 via-amber-500 to-yellow-400"
+    },
+    "comp_005": {
+      id: "comp_005", name: "Shopee Vietnam", industry: "E-commerce",
+      size: "1000+ nhân viên", initials: "SP",
+      gradient: "from-rose-600 via-pink-500 to-red-400"
+    },
+    "comp_006": {
+      id: "comp_006", name: "Tiki Corporation", industry: "E-commerce",
+      size: "500-1000 nhân viên", initials: "TK",
+      gradient: "from-blue-700 via-indigo-500 to-sky-400"
+    },
+    "comp_007": {
+      id: "comp_007", name: "Grab Vietnam", industry: "Super App",
+      size: "2000+ nhân viên", initials: "GR",
+      gradient: "from-green-600 via-emerald-500 to-teal-400"
+    },
+    "comp_008": {
+      id: "comp_008", name: "MoMo", industry: "Fintech",
+      size: "1000+ nhân viên", initials: "MM",
+      gradient: "from-pink-600 via-rose-500 to-red-400"
+    },
+    "comp_009": {
+      id: "comp_009", name: "ZaloPay", industry: "Fintech",
+      size: "500-1000 nhân viên", initials: "ZP",
+      gradient: "from-sky-600 via-blue-500 to-indigo-400"
+    },
+    "comp_010": {
+      id: "comp_010", name: "NashTech", industry: "Outsourcing",
+      size: "2000+ nhân viên", initials: "NT",
+      gradient: "from-amber-600 via-orange-500 to-red-400"
+    },
+    "comp_011": {
+      id: "comp_011", name: "Axon Active", industry: "Software",
+      size: "300-500 nhân viên", initials: "AA",
+      gradient: "from-cyan-600 via-teal-500 to-emerald-400"
+    },
+    "comp_012": {
+      id: "comp_012", name: "Ến Studio", industry: "Game Dev",
+      size: "50-100 nhân viên", initials: "ES",
+      gradient: "from-purple-600 via-violet-500 to-indigo-400"
+    }
+  };
+
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  MOCK DATA: Job listings                                        │
+  // │  `companyId` → companyProfilesMap for O(1) lookup.              │
+  // │  `isHrInterested` determines if swipe-right triggers a match.   │
+  // └──────────────────────────────────────────────────────────────────┘
+  const MOCK_JOBS = [
+    {
+      id: "job_001", title: "Backend Developer (Node.js)",
+      companyId: "comp_001", location: "Đà Nẵng",
+      salary: "$30tr-45tr VND", type: "Full-time", experience: "2-4 năm",
+      skills: ["Node.js", "PostgreSQL", "Redis", "Docker"],
+      isHrInterested: false
+    },
+    {
+      id: "job_002", title: "Senior Frontend Developer (React)",
+      companyId: "comp_002", location: "TP. Hồ Chí Minh",
+      salary: "$40tr-60tr VND", type: "Full-time", experience: "3-5 năm",
+      skills: ["React", "TypeScript", "Next.js", "GraphQL"],
+      isHrInterested: true
+    },
+    {
+      id: "job_003", title: "DevOps Engineer",
+      companyId: "comp_003", location: "Hà Nội",
+      salary: "$35tr-55tr VND", type: "Full-time", experience: "3-5 năm",
+      skills: ["AWS", "Kubernetes", "Terraform", "CI/CD"],
+      isHrInterested: false
+    },
+    {
+      id: "job_004", title: "Mobile Developer (Flutter)",
+      companyId: "comp_004", location: "Đà Nẵng",
+      salary: "$25tr-40tr VND", type: "Full-time", experience: "1-3 năm",
+      skills: ["Flutter", "Dart", "Firebase", "REST API"],
+      isHrInterested: true
+    },
+    {
+      id: "job_005", title: "Data Engineer",
+      companyId: "comp_005", location: "TP. Hồ Chí Minh",
+      salary: "$45tr-70tr VND", type: "Full-time", experience: "3-5 năm",
+      skills: ["Python", "Spark", "Airflow", "BigQuery"],
+      isHrInterested: false
+    },
+    {
+      id: "job_006", title: "UI/UX Designer",
+      companyId: "comp_006", location: "Hà Nội",
+      salary: "$20tr-35tr VND", type: "Full-time", experience: "2-4 năm",
+      skills: ["Figma", "UI/UX Design", "Prototyping", "Design Systems"],
+      isHrInterested: true
+    },
+    {
+      id: "job_007", title: "Full-Stack Developer (React/Node)",
+      companyId: "comp_007", location: "TP. Hồ Chí Minh",
+      salary: "$35tr-55tr VND", type: "Full-time", experience: "2-4 năm",
+      skills: ["React", "Node.js", "TypeScript", "MongoDB"],
+      isHrInterested: true
+    },
+    {
+      id: "job_008", title: "iOS Developer (Swift)",
+      companyId: "comp_008", location: "TP. Hồ Chí Minh",
+      salary: "$30tr-50tr VND", type: "Full-time", experience: "2-3 năm",
+      skills: ["Swift", "UIKit", "Core Data", "REST API"],
+      isHrInterested: false
+    },
+    {
+      id: "job_009", title: "Frontend Engineer (Vue.js)",
+      companyId: "comp_009", location: "TP. Hồ Chí Minh",
+      salary: "$28tr-42tr VND", type: "Full-time", experience: "1-3 năm",
+      skills: ["Vue.js", "TypeScript", "CSS", "Webpack"],
+      isHrInterested: true
+    },
+    {
+      id: "job_010", title: "QA Automation Engineer",
+      companyId: "comp_010", location: "Hà Nội",
+      salary: "$25tr-40tr VND", type: "Full-time", experience: "2-4 năm",
+      skills: ["Selenium", "Python", "CI/CD", "Jest"],
+      isHrInterested: false
+    },
+    {
+      id: "job_011", title: "React Native Developer",
+      companyId: "comp_011", location: "Đà Nẵng",
+      salary: "$30tr-45tr VND", type: "Full-time", experience: "2-3 năm",
+      skills: ["React", "React Native", "TypeScript", "Firebase"],
+      isHrInterested: true
+    },
+    {
+      id: "job_012", title: "Game Developer (Unity)",
+      companyId: "comp_012", location: "TP. Hồ Chí Minh",
+      salary: "$22tr-38tr VND", type: "Full-time", experience: "1-3 năm",
+      skills: ["Unity", "C#", "3D Modeling", "Shader Programming"],
+      isHrInterested: false
+    },
+    {
+      id: "job_013", title: "Technical Lead (React)",
+      companyId: "comp_002", location: "TP. Hồ Chí Minh",
+      salary: "$55tr-80tr VND", type: "Full-time", experience: "5+ năm",
+      skills: ["React", "TypeScript", "System Design", "Team Leadership"],
+      isHrInterested: true
+    },
+    {
+      id: "job_014", title: "Cloud Architect (AWS)",
+      companyId: "comp_003", location: "Hà Nội",
+      salary: "$50tr-75tr VND", type: "Full-time", experience: "5+ năm",
+      skills: ["AWS", "Terraform", "Docker", "Microservices"],
+      isHrInterested: false
+    },
+    {
+      id: "job_015", title: "Product Designer",
+      companyId: "comp_007", location: "TP. Hồ Chí Minh",
+      salary: "$25tr-40tr VND", type: "Full-time", experience: "2-4 năm",
+      skills: ["Figma", "UI/UX Design", "User Research", "Wireframing"],
+      isHrInterested: true
+    }
+  ];
+
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  DSA #4: HISTORY ARRAYS                                         │
+  // │  Standard arrays to track user swipe decisions — push O(1).     │
+  // └──────────────────────────────────────────────────────────────────┘
+  const likedJobs = [];
+  const dislikedJobs = [];
+  const matchedJobs = [];
+
+  // ┌──────────────────────────────────────────────────────────────────┐
+  // │  HEAP INITIALIZATION                                             │
+  // │  Build the MaxHeap by inserting each job with its matchScore.   │
+  // │  Building heap via n inserts: O(n log n).                       │
+  // │  After build, peek() returns the best-matching job in O(1).     │
+  // └──────────────────────────────────────────────────────────────────┘
+  let jobHeap = new MaxHeap();
+  let currentUserId = null;
+  let isAnimating = false;
+
+  // Builds (or rebuilds) the heap using current user skills.
+  // Called when user finishes profile → ensures card order reflects
+  // the latest skill set. Each insert is O(log n), total O(n log n).
+  function buildHeap() {
+    jobHeap = new MaxHeap();
+    const user = userProfilesMap[currentUserId]; // O(1) HashMap lookup
+
+    console.log(`\n[Heap Build] User skills: [${user.skills.join(', ')}]`);
+    console.log('─'.repeat(55));
+
+    MOCK_JOBS.forEach(job => {
+      const { score } = calculateMatchScore(job, user.skills);
+      // ═══ DSA: MaxHeap.insert(job, score) — O(log n) ═══
+      // Each insert appends to array then bubbleUp restores heap order
+      jobHeap.insert(job, score);
+      const company = companyProfilesMap[job.companyId];
+      console.log(`  insert("${job.title}" @ ${company.name}) → score: ${score}%  [heap size: ${jobHeap.size()}]`);
+    });
+
+    console.log('─'.repeat(55));
+    console.log(`[Heap Built] ${jobHeap.size()} jobs. Top = "${jobHeap.peek().job.title}" (${jobHeap.peek().score}%)`);
+    console.log(`[Heap Order] Best-match first — highest skill overlap surfaces to top`);
+    console.log('[Heap Array]', jobHeap.toSortedArray().map(e =>
+      `${e.score}%: ${e.job.title}`
+    ));
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  SCREEN NAVIGATION
+  // ═══════════════════════════════════════════════════════════════════
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(id);
+    target.classList.remove('active');
+    void target.offsetWidth;
+    target.classList.add('active');
+    if (id === 'screen-match') spawnParticles();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  SCREEN 1: LOGIN — HashMap O(1) lookup
+  // ═══════════════════════════════════════════════════════════════════
+
+  function handleLogin() {
+    currentUserId = "user_001";
+    const user = userProfilesMap[currentUserId]; // O(1)
+    console.log(`[Auth] Logged in: ${user.name} (HashMap O(1) lookup)`);
+    showScreen('screen-profile');
+    renderSkillTags();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  SCREEN 2: PROFILE — Dynamic skill tags
+  // ═══════════════════════════════════════════════════════════════════
+
+  function renderSkillTags() {
+    const container = document.getElementById('skills-container');
+    const user = userProfilesMap[currentUserId]; // O(1) HashMap
+    container.innerHTML = '';
+
+    user.skills.forEach((skill, index) => {
+      const tag = document.createElement('span');
+      tag.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary-50 text-primary-700 rounded-lg text-sm font-semibold border border-primary-100';
+      tag.innerHTML = `${skill}<svg onclick="removeSkill(${index})" class="w-3.5 h-3.5 cursor-pointer opacity-60 hover:opacity-100" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
+      container.appendChild(tag);
+    });
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'inline-flex items-center gap-1 px-3.5 py-2 border-2 border-dashed border-gray-300 rounded-lg text-sm font-medium text-gray-400 hover:border-primary-400 hover:text-primary-500 transition-all';
+    addBtn.innerHTML = `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>Thêm`;
+    addBtn.onclick = () => {
+      const skill = prompt('Nhập kỹ năng mới:');
+      if (skill && skill.trim()) {
+        userProfilesMap[currentUserId].skills.push(skill.trim());
+        renderSkillTags();
+      }
+    };
+    container.appendChild(addBtn);
+  }
+
+  function removeSkill(index) {
+    userProfilesMap[currentUserId].skills.splice(index, 1);
+    renderSkillTags();
+  }
+
+  function selectGender(btn) {
+    document.querySelectorAll('#gender-group button').forEach(b => {
+      b.className = 'flex-1 py-3 border border-gray-200 text-gray-500 font-medium rounded-xl text-sm hover:border-gray-300 transition-all';
+    });
+    btn.className = 'flex-1 py-3 border-2 border-primary-500 bg-primary-50 text-primary-700 font-semibold rounded-xl text-sm transition-all';
+    userProfilesMap[currentUserId].gender = btn.dataset.value;
+  }
+
+  function handleProfileNext() {
+    const nameInput = document.getElementById('profile-name');
+    if (nameInput.value.trim()) {
+      userProfilesMap[currentUserId].name = nameInput.value.trim();
+    }
+
+    // ═══ DSA: Build MaxHeap — scores jobs by skill overlap, O(n log n) ═══
+    // Heap is built HERE so it uses the user's FINAL skill list.
+    // Changing skills on the profile page → different heap ordering.
+    buildHeap();
+
+    showScreen('screen-matching');
+    renderCard();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  SCREEN 3: MATCHING — Card from MaxHeap.peek()
+  //  The heap guarantees the best-matching job is always at the top.
+  // ═══════════════════════════════════════════════════════════════════
+
+  function renderCard() {
+    const card = document.getElementById('job-card');
+    const emptyState = document.getElementById('empty-state');
+    const actions = document.getElementById('swipe-actions');
+    card.classList.remove('swipe-left', 'swipe-right');
+
+    // ═══ DSA: MaxHeap.peek() — view max element — O(1) ═══
+    const entry = jobHeap.peek();
+
+    if (!entry) {
+      card.classList.add('hidden');
+      actions.classList.add('hidden');
+      emptyState.classList.remove('hidden');
+      document.getElementById('queue-badge').textContent = '0 việc';
+      return;
+    }
+
+    card.classList.remove('hidden');
+    actions.classList.remove('hidden');
+    emptyState.classList.add('hidden');
+
+    const { job, score } = entry;
+
+    // ═══ DSA: HashMap O(1) — resolve companyId → company profile ═══
+    const company = companyProfilesMap[job.companyId];
+    const user = userProfilesMap[currentUserId];
+    const { matched, total, matchedSkills } = calculateMatchScore(job, user.skills);
+
+    // Score badge color: green ≥50%, yellow ≥25%, gray <25%
+    const scoreBg = score >= 50 ? 'bg-emerald-500' : score >= 25 ? 'bg-amber-500' : 'bg-gray-400';
+    const scoreRing = score >= 50 ? 'ring-emerald-200' : score >= 25 ? 'ring-amber-200' : 'ring-gray-200';
+
+    // Set to check matched skills in O(1) per skill
+    const matchedSet = new Set(matchedSkills.map(s => s.toLowerCase()));
+
+    document.getElementById('queue-badge').textContent = `${jobHeap.size()} việc`;
+
+    card.innerHTML = `
+      <div class="h-44 bg-gradient-to-br ${company.gradient} relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+          <svg class="absolute -right-8 -top-8 w-48 h-48 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <svg class="absolute -left-4 bottom-0 w-32 h-32 text-white" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <!-- Match score badge (from MaxHeap priority) -->
+        <div class="absolute top-4 right-4 flex items-center gap-1.5 px-2.5 py-1.5 ${scoreBg} ring-2 ${scoreRing} rounded-xl shadow-lg">
+          <svg class="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          <span class="text-white text-xs font-extrabold">${score}%</span>
+        </div>
+        <div class="absolute bottom-4 left-5 right-5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/20 backdrop-blur-sm rounded-lg mb-2">
+            <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+            <span class="text-white text-xs font-semibold">Đang tuyển</span>
+          </div>
+          <h3 class="text-white text-xl font-extrabold leading-tight">${job.title}</h3>
+        </div>
+      </div>
+      <div class="p-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 bg-gray-100 rounded-xl flex items-center justify-center font-extrabold text-primary-600 text-sm">${company.initials}</div>
+          <div class="flex-1">
+            <p class="font-bold text-gray-900 text-sm">${company.name}</p>
+            <p class="text-xs text-gray-400">${company.industry} · ${company.size}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-bold ${score >= 50 ? 'text-emerald-600' : score >= 25 ? 'text-amber-600' : 'text-gray-400'}">${matched}/${total} kỹ năng</p>
+            <p class="text-[10px] text-gray-400">phù hợp</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl">
+            <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-xs font-semibold text-gray-700">${job.location}</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl">
+            <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-xs font-semibold text-gray-700">${job.salary}</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl">
+            <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-xs font-semibold text-gray-700">${job.type}</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2.5 bg-gray-50 rounded-xl">
+            <svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span class="text-xs font-semibold text-gray-700">${job.experience}</span>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Yêu cầu kỹ năng</p>
+          <div class="flex flex-wrap gap-2">
+            ${job.skills.map(s => {
+              const isMatch = matchedSet.has(s.toLowerCase());
+              return isMatch
+                ? `<span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold ring-1 ring-emerald-200">✓ ${s}</span>`
+                : `<span class="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-xs font-bold">${s}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  CORE SWIPE LOGIC — DSA: MaxHeap.extractMax() + match check
+  //  extractMax() returns the highest-scored job — O(log n)
+  //  After extraction, heap internally calls sinkDown to restore
+  //  the heap property, promoting the next best job to the root.
+  // ═══════════════════════════════════════════════════════════════════
+
+  function handleSwipe(direction) {
+    if (isAnimating) return;
+    isAnimating = true;
+    const card = document.getElementById('job-card');
+
+    // ═══ DSA: MaxHeap.extractMax() — remove highest-score job — O(log n) ═══
+    // Internally: swaps root with last leaf, pops, then sinkDown
+    // traverses O(log n) levels to restore the max-heap property.
+    const entry = jobHeap.extractMax();
+    if (!entry) { isAnimating = false; return; }
+
+    const { job, score } = entry;
+    const company = companyProfilesMap[job.companyId]; // O(1) HashMap
+
+    if (direction === 'right' || direction === 'save') {
+      card.classList.add('swipe-right');
+    } else {
+      card.classList.add('swipe-left');
+    }
+
+    console.log(`[Swipe ${direction.toUpperCase()}] "${job.title}" (score: ${score}%) | HR: ${job.isHrInterested} | heap remaining: ${jobHeap.size()}`);
+
+    setTimeout(() => {
+      if (direction === 'right') {
+        likedJobs.push({ job, score });
+
+        if (job.isHrInterested) {
+          matchedJobs.push({ job, score });
+          console.log(`[MATCH!] "${job.title}" — matches: ${matchedJobs.length}`);
+          showMatchScreen(job, company, score);
+          isAnimating = false;
+          return;
+        }
+      } else if (direction === 'left') {
+        dislikedJobs.push({ job, score });
+      }
+      if (direction === 'save') likedJobs.push({ job, score });
+
+      renderCard();
+      isAnimating = false;
+
+      // Log next card info
+      const next = jobHeap.peek();
+      console.log(`[Stats] Heap: ${jobHeap.size()} | Liked: ${likedJobs.length} | Disliked: ${dislikedJobs.length} | Matches: ${matchedJobs.length}`);
+      if (next) console.log(`[Next]  "${next.job.title}" — score: ${next.score}%`);
+    }, 450);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  SCREEN 4: MATCH SUCCESS — Dynamic injection from HashMap
+  // ═══════════════════════════════════════════════════════════════════
+
+  function showMatchScreen(job, company, score) {
+    const user = userProfilesMap[currentUserId]; // O(1)
+    const userInitials = user.name.split(' ').map(w => w[0]).slice(-2).join('').toUpperCase();
+
+    document.getElementById('match-user-initials').textContent = userInitials;
+    document.getElementById('match-company-initials').textContent = company.initials;
+    document.getElementById('match-description').innerHTML =
+      `Bạn và <span class="text-white font-bold">${company.name}</span> đã kết nối với nhau cho vị trí <span class="text-primary-300 font-bold">${job.title}</span>.`;
+
+    showScreen('screen-match');
+  }
+
+  function continueSwipe() {
+    showScreen('screen-matching');
+    renderCard();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PARTICLES (Match celebration)
+  // ═══════════════════════════════════════════════════════════════════
+
+  function spawnParticles() {
+    const container = document.getElementById('particles');
+    container.innerHTML = '';
+    const colors = ['#3b82f6','#60a5fa','#93c5fd','#2563eb','#818cf8','#a78bfa'];
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = 30 + Math.random() * 40 + '%';
+      p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      const size = (6 + Math.random() * 8) + 'px';
+      p.style.width = size;
+      p.style.height = size;
+      p.style.animationDelay = Math.random() * 0.8 + 's';
+      p.style.animationDuration = (1.2 + Math.random() * 1) + 's';
+      container.appendChild(p);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  BOOT LOG
+  // ═══════════════════════════════════════════════════════════════════
+  console.log('╔══════════════════════════════════════════════╗');
+  console.log('║  JobJob — DSA Mock Backend (MaxHeap Edition) ║');
+  console.log('╠══════════════════════════════════════════════╣');
+  console.log('║ MaxHeap PQ:   insert O(log n), extract O(log n) ║');
+  console.log('║ Scoring:      Set-based skill matching O(k+m)   ║');
+  console.log(`║ User profiles: ${Object.keys(userProfilesMap).length} (HashMap O(1))              ║`);
+  console.log(`║ Companies:     ${Object.keys(companyProfilesMap).length} (HashMap O(1))              ║`);
+  console.log(`║ Mock jobs:     ${MOCK_JOBS.length}                              ║`);
+  console.log('║ History:       liked[], disliked[], matched[]    ║');
+  console.log('╚══════════════════════════════════════════════╝');
+  </script>
+</body>
+</html>
